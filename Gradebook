@@ -1,0 +1,113 @@
+import java.util.*;
+
+public class Gradebook {
+    
+    // A simple Student class
+    static class Student {
+        String name;
+        List<Double> grades;
+
+        Student(String name) {
+            this.name = name;
+            this.grades = new ArrayList<>();
+        }
+
+        void addGrade(double grade) {
+            grades.add(grade);
+        }
+
+        double getAverage() {
+            if (grades.isEmpty()) return 0.0;
+            double sum = 0;
+            for (double g : grades) sum += g;
+            return sum / grades.size();
+        }
+
+        void printGrades() {
+            System.out.println("Grades for " + name + ": " + grades);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Map<String, Student> students = new HashMap<>();
+
+        while (true) {
+            System.out.println("\n=== Gradebook Menu ===");
+            System.out.println("1. Add student");
+            System.out.println("2. Add grade to student");
+            System.out.println("3. View student grades");
+            System.out.println("4. View all students");
+            System.out.println("5. Exit");
+            System.out.print("Choose an option: ");
+
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    System.out.print("Enter student name: ");
+                    String name = scanner.nextLine();
+                    if (students.containsKey(name)) {
+                        System.out.println("Student already exists.");
+                    } else {
+                        students.put(name, new Student(name));
+                        System.out.println("Student added.");
+                    }
+                    break;
+
+                case "2":
+                    System.out.print("Enter student name: ");
+                    name = scanner.nextLine();
+                    Student student = students.get(name);
+                    if (student == null) {
+                        System.out.println("Student not found.");
+                        break;
+                    }
+                    System.out.print("Enter grade (0-100): ");
+                    double grade;
+                    try {
+                        grade = Double.parseDouble(scanner.nextLine());
+                        if (grade < 0 || grade > 100) {
+                            System.out.println("Invalid grade range.");
+                        } else {
+                            student.addGrade(grade);
+                            System.out.println("Grade added.");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid number.");
+                    }
+                    break;
+
+                case "3":
+                    System.out.print("Enter student name: ");
+                    name = scanner.nextLine();
+                    student = students.get(name);
+                    if (student == null) {
+                        System.out.println("Student not found.");
+                    } else {
+                        student.printGrades();
+                        System.out.printf("Average: %.2f\n", student.getAverage());
+                    }
+                    break;
+
+                case "4":
+                    if (students.isEmpty()) {
+                        System.out.println("No students in the gradebook.");
+                    } else {
+                        System.out.println("All Students:");
+                        for (Student s : students.values()) {
+                            System.out.printf("- %s: Avg = %.2f\n", s.name, s.getAverage());
+                        }
+                    }
+                    break;
+
+                case "5":
+                    System.out.println("Exiting Gradebook. Goodbye!");
+                    return;
+
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        }
+    }
+}
